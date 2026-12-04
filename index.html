@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=1.1.6">
+<link rel="stylesheet" href="style.css?v=1.1.7">
 </head>
 <body>
 <!-- タイトル -->
@@ -24,7 +24,14 @@
     <p class="sub">〜通信工事するイルカ〜</p>
     <button class="big" id="tPlay">あそぶ</button>
     <p class="fine">広告なし・電波がなくても遊べます</p>
-    <p class="ver" id="tVer">v1.1.1・タップでも スワイプでも 遊べる！</p>
+    <div class="tweb" id="tWeb">
+      <button type="button" class="tcopy" id="tCopy">アドレスをコピー</button>
+      <p class="taddr" id="tAddr">https://iruka-shokunin.github.io/iruka-blast/</p>
+      <p class="thint">Safariで開いて、共有ボタンからホーム画面に追加できます</p>
+      <p class="tcopied" id="tCopied" role="status" aria-live="polite"></p>
+      <a class="thome" id="tHome" href="https://iruka-shokunin.github.io/">ホームページにもどる</a>
+    </div>
+    <p class="ver" id="tVer">v1.1.7・タップでも スワイプでも 遊べる！</p>
   </div>
 </section>
 
@@ -149,11 +156,11 @@
   </div>
 </div>
 
-<script src="engine.js?v=1.1.6"></script>
-<script src="levels.js?v=1.1.6"></script>
-<script src="art.js?v=1.1.6"></script>
-<script src="music.js?v=1.1.6"></script>
-<script src="game.js?v=1.1.6"></script>
+<script src="engine.js?v=1.1.7"></script>
+<script src="levels.js?v=1.1.7"></script>
+<script src="art.js?v=1.1.7"></script>
+<script src="music.js?v=1.1.7"></script>
+<script src="game.js?v=1.1.7"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   // always check for a new version (bypassing the HTTP cache) and switch to it as soon as it is installed

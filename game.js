@@ -11,7 +11,7 @@ const ease = { lin: k => k, out: k => 1 - (1 - k) * (1 - k), inq: k => k * k, ba
 // ---------------------------------------------------------------- save
 const SAVE_KEY = 'irukaBlast.v1';
 const DEF = () => ({ stars: {}, best: {}, sound: true, bgm: true, bgmVol: 0.6, vib: true, fx: 'full', fast: false, inv: {}, got: {}, chest: 0 });
-const VERSION = '1.1.6', IS_APP = location.protocol === 'file:';
+const VERSION = '1.1.7', IS_APP = location.protocol === 'file:';
 if (IS_APP) document.documentElement.classList.add('app');
 function loadSave() { try { const v = Object.assign(DEF(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); v.inv = v.inv || {}; v.got = v.got || {}; return v; } catch (e) { return DEF(); } }
 let SV = loadSave();
@@ -134,6 +134,36 @@ function banner(html, ms) { const b = $('banner'); b.innerHTML = html; b.classLi
   }
 })();
 $('tPlay').onclick = () => { SFX.tick(); show('map'); };
+// Web title only: copy the public game address (home-screen apps hide the browser bar) and return to the profile site.
+const GAME_URL = 'https://iruka-shokunin.github.io/iruka-blast/';
+(function titleWeb() {
+  const box = $('tWeb'); if (!box) return;
+  if (IS_APP) { box.hidden = true; return; }
+  const btn = $('tCopy'), addr = $('tAddr'), note = $('tCopied');
+  if (addr && addr.textContent !== GAME_URL) addr.textContent = GAME_URL;
+  let copiedT = 0;
+  function markCopied() {
+    if (note) note.textContent = 'コピーしました';
+    if (btn) btn.classList.add('ok');
+    clearTimeout(copiedT);
+    copiedT = setTimeout(() => { if (note) note.textContent = ''; if (btn) btn.classList.remove('ok'); }, 2200);
+    SFX.tick();
+  }
+  function fallbackCopy() {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = GAME_URL; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:0;opacity:0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, GAME_URL.length);
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e) { return false; }
+  }
+  if (btn) btn.onclick = () => {
+    const fail = () => { if (addr) { try { const r = document.createRange(); r.selectNodeContents(addr); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(GAME_URL).then(markCopied, () => { if (fallbackCopy()) markCopied(); else fail(); });
+    else if (fallbackCopy()) markCopied(); else fail();
+  };
+})();
 
 // ---------------------------------------------------------------- map
 const AREAS = window.BLAST_AREAS;

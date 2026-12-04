@@ -17,12 +17,13 @@ button{font:inherit}
 .hbtn svg{width:22px;height:22px;fill:#6b3d00}
 
 /* ---------- title */
-#scTitle{display:flex;align-items:center;justify-content:center;overflow:hidden;
+#scTitle{display:flex;flex-direction:column;align-items:center;overflow-x:hidden;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;
   background:radial-gradient(ellipse at 50% 30%,#ffe98a 0%,#ffc928 40%,#ff9d1c 100%)}
 #rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #rain img{position:absolute;top:-80px;width:48px;height:48px;opacity:.55;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(calc(100vh + 160px)) rotate(200deg)}}
-.tbox{position:relative;text-align:center;width:min(360px,88vw)}
+.tbox{position:relative;text-align:center;width:min(360px,88vw);max-width:100%;margin:auto;flex:none;padding:8px 0 12px}
 #tMascot{width:min(230px,52vw,34vh);height:auto;border-radius:50%;border:6px solid #fff;box-shadow:0 10px 24px rgba(120,60,0,.35);animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
 .logo{margin:10px 0 0;line-height:1;font-weight:900}
@@ -31,6 +32,18 @@ button{font:inherit}
 .sub{margin:8px 0 18px;color:#5a2e00;font-weight:800;font-size:17px}
 .fine{color:#6b3d00;font-size:13px;font-weight:700;margin-top:14px}
 #tPlay{font-size:26px;padding:16px}
+.tweb{margin-top:12px}
+.tcopy,.thome{appearance:none;display:block;width:100%;border:0;border-radius:16px;padding:13px 10px;font-size:17px;font-weight:900;letter-spacing:.04em;cursor:pointer;text-align:center}
+.tcopy{color:#fff;background:linear-gradient(#4b8ef0,#1b4b9b);box-shadow:0 4px 0 #0d2e6a,0 6px 12px rgba(13,46,106,.28);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.tcopy:active{transform:translateY(3px);box-shadow:0 1px 0 #0d2e6a}
+.tcopy.ok{background:linear-gradient(#5fd36b,#1f9a38);box-shadow:0 4px 0 #157a28,0 6px 12px rgba(21,122,40,.28)}
+.taddr{margin:8px 0 0;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.78);color:#173057;font-size:12px;font-weight:800;line-height:1.35;letter-spacing:0;word-break:break-all;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.thint{margin:6px 0 0;color:#6b3d00;font-size:12px;font-weight:700;line-height:1.45}
+.tcopied{margin:0;font-size:14px;font-weight:900;line-height:1.3;color:#0e7a32}
+.tcopied:not(:empty){margin-top:6px}
+.thome{margin-top:8px;text-decoration:none;color:#1b4b9b;background:linear-gradient(#fffef8,#ffe7a8);box-shadow:0 4px 0 #d99a1a,0 6px 12px rgba(120,60,0,.25)}
+.thome:active{transform:translateY(3px);box-shadow:0 1px 0 #d99a1a}
+.tcopy:focus-visible,.thome:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 /* ---------- map */
 #scMap{display:flex;flex-direction:column;background:#7fd0ff}
@@ -128,6 +141,16 @@ body.paused #stage{visibility:hidden}
 
 @media (max-width:370px){.hbtn{width:42px;height:42px}#movesBox{width:64px;height:60px}#movesBox b{font-size:28px}.goal{min-width:40px}.goal canvas,.goal img{width:32px;height:32px}.goal b{font-size:15px}#goals{min-height:54px}}
 @media (max-height:600px){.stamp{width:110px;height:110px}.panel h2{font-size:22px}.big{padding:10px;font-size:18px}.panel{padding:12px 14px 14px}}
+@media (max-height:720px){
+  #tMascot{width:min(150px,40vw,22vh);border-width:4px}
+  .logo{margin-top:6px}.logo span{font-size:24px}.logo b{font-size:44px;-webkit-text-stroke-width:2px}
+  .sub{margin:4px 0 8px;font-size:15px}
+  #tPlay{font-size:22px;padding:12px}
+  .fine{margin-top:8px;font-size:12px}
+  .tweb{margin-top:8px}
+  .tcopy,.thome{padding:10px;font-size:16px}
+  .thint{font-size:11px}
+}
 /* landscape phones: HUD on the left */
 @media (orientation:landscape) and (max-height:560px){
   #scGame{display:grid;grid-template-columns:170px 1fr;grid-template-rows:auto auto 1fr}
@@ -230,6 +253,7 @@ body.paused #stage{visibility:hidden}
 .dbg{flex:1;min-height:200px;overflow:auto;background:#0d2e6a;color:#cfe3ff;font:11px/1.35 ui-monospace,Menlo,monospace;padding:8px;border-radius:10px;white-space:pre-wrap;word-break:break-all;text-align:left;margin:6px 0;-webkit-user-select:text;user-select:text}
 .errtoast{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:300;background:#e8382e;color:#fff;font-weight:800;font-size:13px;padding:8px 12px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.3);pointer-events:none}
 #tVer,#muVer{cursor:pointer}
-#scGame,#scTitle{touch-action:none}
+#scGame{touch-action:none}
+#scTitle{touch-action:pan-y}
 #boostBar{touch-action:manipulation}
 html.app #boostBar{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
