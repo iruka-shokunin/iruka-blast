@@ -11,7 +11,7 @@ const ease = { lin: k => k, out: k => 1 - (1 - k) * (1 - k), inq: k => k * k, ba
 // ---------------------------------------------------------------- save
 const SAVE_KEY = 'irukaBlast.v1';
 const DEF = () => ({ stars: {}, best: {}, sound: true, bgm: true, bgmVol: 0.6, vib: true, fx: 'full', fast: false, inv: {}, got: {}, chest: 0 });
-const VERSION = '1.1.5', IS_APP = location.protocol === 'file:';
+const VERSION = '1.1.6', IS_APP = location.protocol === 'file:';
 if (IS_APP) document.documentElement.classList.add('app');
 function loadSave() { try { const v = Object.assign(DEF(), JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); v.inv = v.inv || {}; v.got = v.got || {}; return v; } catch (e) { return DEF(); } }
 let SV = loadSave();
@@ -55,10 +55,22 @@ function unlockAudio() {
   } catch (e) {}
 }
 const bgmWake = () => { if (BGM && AC) { bgmApply(); BGM.kick(); bgmFor(screen); } };
-['touchend', 'pointerdown', 'keydown', 'click'].forEach(t => document.addEventListener(t, () => { if (!AC || AC.state !== 'running') { unlockAudio(); bgmWake(); if (AC && AC.resume) { const pr = AC.resume(); if (pr && pr.then) pr.then(bgmWake, () => {}); } } else if (IOS_REAL && !navigator.audioSession && !iosElFailed && (!iosEl || iosEl.paused)) iosSession(); }, { passive: true, capture: true }));
+['touchend', 'pointerdown', 'keydown', 'click'].forEach(t => document.addEventListener(t, () => { try { if (BGM && SV.bgm) BGM.unlock(); } catch (e) {} if (!AC || AC.state !== 'running') { unlockAudio(); bgmWake(); if (AC && AC.resume) { const pr = AC.resume(); if (pr && pr.then) pr.then(bgmWake, () => {}); } } else if (IOS_REAL && !navigator.audioSession && !iosElFailed && (!iosEl || iosEl.paused)) iosSession(); }, { passive: true, capture: true }));
 const sOK = () => SV.sound && AC && AC.state === 'running';
 const BGM = window.IrukaMusic ? IrukaMusic.Player(() => AC) : null;
-function bgmFor(name) { if (!BGM) return; if (name === 'game' && G) { const k = LV[LVN - 1].kind; BGM.play(k === 'boss' || k === 'bigboss' ? 'boss' : k === 'breather' ? 'rest' : 'level'); } else if (name === 'title' || name === 'map') BGM.play('map'); }
+// v1.1.6: each scene kind has a song list (music.js ROTATION); every new level (new G) takes the next song of its kind,
+// so consecutive levels of the same kind never repeat a song. The position is kept across launches.
+const BGM_ROT_KEY = 'iruka-blast-bgmrot';
+let bgmRot = (() => { try { return JSON.parse(localStorage.getItem(BGM_ROT_KEY) || '{}') || {}; } catch (e) { return {}; } })(), bgmSong = null, bgmSongG = null;
+function bgmSongFor(kind) {
+  const list = BGM && BGM.ROTATION && BGM.ROTATION[kind]; if (!list) return kind;
+  if (bgmSongG !== G || !bgmSong || list.indexOf(bgmSong) < 0) {
+    const i = ((bgmRot[kind] | 0) % list.length + list.length) % list.length; bgmSong = list[i]; bgmSongG = G; bgmRot[kind] = (i + 1) % list.length;
+    try { localStorage.setItem(BGM_ROT_KEY, JSON.stringify(bgmRot)); } catch (e) {}
+  }
+  return bgmSong;
+}
+function bgmFor(name) { if (!BGM) return; if (name === 'game' && G) { const k = LV[LVN - 1].kind; BGM.play(bgmSongFor(k === 'boss' || k === 'bigboss' ? 'boss' : k === 'breather' ? 'rest' : 'level')); } else if (name === 'title' || name === 'map') BGM.play('map'); }
 function bgmApply() { if (!BGM) return; BGM.setVolume(SV.bgmVol); BGM.setOn(SV.bgm); }
 function buzz(p) { if (!SV.vib || IS_APP || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) {} }
 function tone(f, dur, type = 'sine', vol = 0.3, when = 0, f2 = null) {
@@ -742,7 +754,7 @@ $('pMap').onclick = () => { SFX.tick(); resume(); playId++; G = null; show('map'
 $('pSound').onchange = e => { SV.sound = e.target.checked; persist(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); persist(); appSleep(true); } else appSleep(false); });
 // app/background: silence everything (Android wrapper calls these from onPause/onResume)
-function appSleep(v) { try { if (v) iosSessionSleep(); if (BGM) BGM.pause(v || paused); if (AC) { if (v) AC.suspend(); else AC.resume().then(() => { if (BGM) { BGM.kick(); BGM.pause(paused); } }, () => {}); } } catch (e) {} }
+function appSleep(v) { try { if (v) iosSessionSleep(); if (BGM) BGM.pause(v || paused, v); if (AC) { if (v) AC.suspend(); else AC.resume().then(() => { if (BGM) { BGM.kick(); BGM.pause(paused); } }, () => {}); } } catch (e) {} }
 
 // input
 // tap = blast the group; swipe = swap with the neighbour (both work everywhere).
@@ -815,6 +827,7 @@ window.addEventListener('unhandledrejection', e => showErr('promise: ' + (e.reas
 function dbgReport() {
   const lines = [], add = s => lines.push(s);
   add(`v${VERSION} ${IS_APP ? 'APP(file:)' : 'WEB'} ${location.protocol}`);
+  try { if (BGM && BGM.info) add('bgm want ' + BGM.current + ' ' + JSON.stringify(BGM.info())); } catch (e) {}
   add(navigator.userAgent);
   add(`view ${innerWidth}x${innerHeight} dpr ${devicePixelRatio} touch ${navigator.maxTouchPoints || 0} PE ${'PointerEvent' in window} TE ${'ontouchstart' in window}`);
   add(`screen ${screen} lvl ${LVN} busy ${busy} paused ${paused} mode ${mode} status ${G ? G.status : '-'} gest ${gest ? JSON.stringify(gest) : '-'} ls ${(() => { try { localStorage.setItem('__t', '1'); return 'ok'; } catch (e) { return 'NO'; } })()}`);
@@ -859,7 +872,7 @@ function renderMenu() {
     h += swRow('バイブ', IS_APP ? 'アプリ版では使えません（権限なしのため）' : 'スペシャル発動でブルッ（対応端末のみ）', 'vib', IS_APP);
     h += segRow('演出', 'ひかえめ＝ゆれ・粒を少なく', 'fx', [['full', 'ふつう'], ['lite', 'ひかえめ']]);
     h += segRow('アニメの速さ', '', 'fast', [[false, 'ふつう'], [true, 'はやい']]);
-    if (BGM) h += `<h4>BGM一覧</h4>` + Object.values(BGM.TRACKS).map(t => `<div class="mrow"><span>♪ ${t.title}<small>${t === BGM.TRACKS.map ? 'マップ' : t === BGM.TRACKS.level ? '通常レベル' : t === BGM.TRACKS.boss ? 'ボス・大ボス' : 'ひと休みレベル'}</small></span></div>`).join('');
+    if (BGM) h += `<h4>BGM一覧</h4>` + Object.values(BGM.TRACKS).map(t => `<div class="mrow"><span>♪ ${t.title}<small>${t.scene}</small></span></div>`).join('');
   } else if (menuTab === 'how') {
     h += `<h4>👆 タップ</h4><p>同じ色が2つ以上くっついている所をタップすると消えるよ。</p>`;
     h += `<h4>👉 スワイプ</h4><p>となりのブロックと入れかえ（1手）。入れかえ先でまとまれば消える。何も起きないときは元にもどって手数は減らないよ。スペシャルを動かすとその場で発動！</p>`;
@@ -924,7 +937,7 @@ window.__blast = {
   unlockTo(n) { for (let i = 1; i < n; i++) SV.stars[i] = SV.stars[i] || 1; persist(); },
   setInv(o) { Object.assign(SV.inv, o); for (const k in o) SV.got[k] = 1; persist(); if (G) buildBoostBar(); },
   open(n) { openStart(n); },
-  version: VERSION, debug: () => dbgReport(), openDebug, get bgm() { return BGM && BGM.current; }, appPause() { pause(); persist(); appSleep(true); }, appResume() { appSleep(false); }, skip: skipBonus, get bonusRunning() { return !$('skipBtn').hidden; },
+  version: VERSION, debug: () => dbgReport(), openDebug, get bgm() { return BGM && BGM.current; }, get bgmInfo() { return BGM && BGM.info ? BGM.info() : null; }, appPause() { pause(); persist(); appSleep(true); }, appResume() { appSleep(false); }, skip: skipBonus, get bonusRunning() { return !$('skipBtn').hidden; },
   mudAt(r, c) { return dispMud && dispMud[r][c]; },
 };
 show('title');

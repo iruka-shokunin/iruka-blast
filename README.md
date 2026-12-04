@@ -1,7 +1,10 @@
-# イルカのブラスト 〜通信工事するイルカ〜 (v1.1.5)
+# イルカのブラスト 〜通信工事するイルカ〜 (v1.1.6)
 Toon Blast-style tap puzzle (own art/names; dolphin telecom theme). Tap a group of 2+ OR swipe to swap two neighbours.
 Files: index.html, style.css, engine.js (pure game logic, Node-testable), levels.js (30 hand levels + deterministic generator -> 500),
-art.js (procedural canvas sprites), game.js (UI/render/audio/map/boosters), sw.js (cache iruka-blast-v7), manifest.webmanifest, icons/, img/.
+art.js (procedural canvas sprites), game.js (UI/render/audio/map/boosters), music.js (BGM player), audio/ (BGM MP3s), sw.js (cache iruka-blast-v8), manifest.webmanifest, icons/, img/.
+
+v1.1.6
+- BGM replaced with the author's own Suno-made 1940s jazz songs (MP3, audio/): map & title = Harbor Lights Swing; normal levels rotate Saturday Night Sway → Clarinet Under the Streetlight → Trombone After Hours; boss & big boss = Last Call Blues; breather levels rotate Midnight at the Old Lounge → Snowy Station Ballad. Consecutive levels of the same kind get the next song. Loops are pre-cut with a crossfade. Cached by the service worker for offline play.
 
 v1.1.5
 - New map / title song: 港あかりの交換台 (B♭ major, 72 bpm, 1940s lounge ballad; soft muted trumpet with a low clarinet counter-line, then piano). Replaces 港の散歩道.
